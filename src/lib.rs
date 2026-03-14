@@ -111,7 +111,7 @@
 //!
 //! # Nul values
 //!
-//! This crate uses the term legacy ASCII term "nul" to refer to Unicode code point `U+0000 NULL`
+//! This crate uses the legacy ASCII term "nul" to refer to Unicode code point `U+0000 NULL`
 //! and its associated code unit representation as zero-value bytes. This is to disambiguate this
 //! zero value from null pointer values. C-style strings end in a nul value, while regular Rust
 //! strings allow interior nul values and are not terminated with nul.
