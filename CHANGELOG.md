@@ -4,6 +4,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Fixed
+- `Utf16String::from_slice_lossy`, `from_ustr_lossy` and `from_ucstr_lossy` could keep an unpaired
+  surrogate when a surrogate pair came before the first invalid value, which led to undefined
+  behavior in safe code. `Utf16Error::index` is now always in code units. Fixes [#52].
 
 ## [1.2.1] - 2025-10-08 <a name="1.2.1"></a>
 ### Changed
@@ -369,6 +373,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#39]: https://github.com/VoidStarKat/widestring-rs/issues/39
 [#40]: https://github.com/VoidStarKat/widestring-rs/issues/40
 [#46]: https://github.com/VoidStarKat/widestring-rs/issues/46
+[#52]: https://github.com/VoidStarKat/widestring-rs/issues/52
 
 [@nicbn]: https://github.com/nicbn
 [@joshwd36]: https://github.com/joshwd36

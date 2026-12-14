@@ -2377,4 +2377,22 @@ mod test {
         let s = utf32str!(" Heart💕      ");
         assert_eq!(utf32str!(" Heart💕"), s.trim_end());
     }
+
+    #[test]
+    fn utf16_error_index_after_surrogate_pair() {
+        // Bug #52: error index must be in code units, not chars
+        let e = Utf16Str::from_slice(&[0xD83D, 0xDE00, 0xD800]).unwrap_err();
+        assert_eq!(e.index(), 2);
+        let e = Utf16Str::from_slice(&[0xD83D, 0xDE00, 0x41, 0xD83D, 0xDE00, 0xDC00]).unwrap_err();
+        assert_eq!(e.index(), 5);
+        #[cfg(feature = "alloc")]
+        {
+            let e = Utf16String::from_vec(alloc::vec![0xD83D, 0xDE00, 0xD800]).unwrap_err();
+            assert_eq!(e.index(), 2);
+            let e = U16Str::from_slice(&[0xD83D, 0xDE00, 0xD800])
+                .to_string()
+                .unwrap_err();
+            assert_eq!(e.index(), 2);
+        }
+    }
 }
