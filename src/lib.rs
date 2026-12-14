@@ -603,9 +603,12 @@ unsafe fn decode_utf16_surrogate_pair(high: u16, low: u16) -> char {
 /// Validates whether a slice of 16-bit values is valid UTF-16, returning an error if it is not.
 #[inline(always)]
 fn validate_utf16(s: &[u16]) -> Result<(), crate::error::Utf16Error> {
-    for (index, result) in crate::decode_utf16(s.iter().copied()).enumerate() {
-        if let Err(e) = result {
-            return Err(crate::error::Utf16Error::empty(index, e));
+    // The error index is in code units, not chars
+    let mut index = 0;
+    for result in crate::decode_utf16(s.iter().copied()) {
+        match result {
+            Ok(c) => index += c.len_utf16(),
+            Err(e) => return Err(crate::error::Utf16Error::empty(index, e)),
         }
     }
     Ok(())
@@ -615,9 +618,12 @@ fn validate_utf16(s: &[u16]) -> Result<(), crate::error::Utf16Error> {
 #[inline(always)]
 #[cfg(feature = "alloc")]
 fn validate_utf16_vec(v: Vec<u16>) -> Result<Vec<u16>, crate::error::Utf16Error> {
-    for (index, result) in crate::decode_utf16(v.iter().copied()).enumerate() {
-        if let Err(e) = result {
-            return Err(crate::error::Utf16Error::new(v, index, e));
+    // The error index is in code units, not chars
+    let mut index = 0;
+    for result in crate::decode_utf16(v.iter().copied()) {
+        match result {
+            Ok(c) => index += c.len_utf16(),
+            Err(e) => return Err(crate::error::Utf16Error::new(v, index, e)),
         }
     }
     Ok(v)

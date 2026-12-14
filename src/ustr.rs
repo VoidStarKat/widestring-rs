@@ -813,8 +813,11 @@ impl U16Str {
     pub fn to_string(&self) -> Result<String, Utf16Error> {
         // Perform conversion ourselves to use our own error types with additional info
         let mut s = String::with_capacity(self.len());
-        for (index, result) in self.chars().enumerate() {
+        // The error index is in code units, not chars
+        let mut index = 0;
+        for result in self.chars() {
             let c = result.map_err(|e| Utf16Error::empty(index, e))?;
+            index += c.len_utf16();
             s.push(c);
         }
         Ok(s)

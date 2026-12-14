@@ -2688,4 +2688,19 @@ mod test {
         s.truncate(2);
         assert_eq!(s.len(), 2);
     }
+
+    #[test]
+    fn utf16_from_slice_lossy_after_surrogate_pair() {
+        // Bug #52: error index must be in code units, not chars
+        let s = Utf16String::from_slice_lossy(&[0xD83D, 0xDE00, 0xD800]);
+        assert_eq!(s.as_slice(), &[0xD83D, 0xDE00, 0xFFFD]);
+        assert!(Utf16Str::from_slice(s.as_slice()).is_ok());
+        let mut s = s.into_owned();
+        assert_eq!(s.pop(), Some('\u{FFFD}'));
+        assert_eq!(s.pop(), Some('\u{1F600}'));
+        assert_eq!(s.pop(), None);
+
+        let s = Utf16String::from_slice_lossy(&[0x41, 0xD83D, 0xDE00, 0x42, 0xDC00, 0x43]);
+        assert_eq!(s.as_slice(), &[0x41, 0xD83D, 0xDE00, 0x42, 0xFFFD, 0x43]);
+    }
 }
