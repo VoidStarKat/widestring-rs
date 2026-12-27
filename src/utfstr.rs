@@ -1406,6 +1406,12 @@ impl Utf16Str {
     #[cfg_attr(docsrs, doc(cfg(feature = "alloc")))]
     #[must_use]
     pub fn to_lowercase(&self) -> Utf16String {
+        // Lowercasing Greek capital sigma depends on the surrounding text.
+        // Delegate that case to str so we use the same Unicode tables.
+        if self.as_slice().contains(&('Σ' as u16)) {
+            return Utf16String::from(self.to_string().to_lowercase());
+        }
+
         let mut s = Utf16String::with_capacity(self.len());
         for c in self.chars() {
             for lower in c.to_lowercase() {
@@ -2064,6 +2070,12 @@ impl Utf32Str {
     #[cfg_attr(docsrs, doc(cfg(feature = "alloc")))]
     #[must_use]
     pub fn to_lowercase(&self) -> Utf32String {
+        // Lowercasing Greek capital sigma depends on the surrounding text.
+        // Delegate that case to str so we use the same Unicode tables.
+        if self.as_slice().contains(&('Σ' as u32)) {
+            return Utf32String::from(self.to_string().to_lowercase());
+        }
+
         let mut s = Utf32String::with_capacity(self.len());
         for c in self.chars() {
             for lower in c.to_lowercase() {
@@ -2341,6 +2353,30 @@ pub type WideUtfStr = Utf16Str;
 #[cfg(test)]
 mod test {
     use crate::*;
+
+    #[cfg(feature = "alloc")]
+    #[test]
+    fn lowercase_final_sigma() {
+        for (input, expected) in [
+            ("Σ", "σ"),
+            ("ΟΣ", "ος"),
+            ("ΟΣΑ", "οσα"),
+            ("ΟΣ ΟΣ", "ος ος"),
+            ("Α\u{301}Σ\u{301}", "α\u{301}ς\u{301}"),
+            ("ΑΣ\u{301}Α", "ασ\u{301}α"),
+            ("𐐀Σ", "𐐨ς"),
+            ("İ", "i\u{307}"),
+        ] {
+            assert_eq!(
+                Utf16String::from_str(input).to_lowercase().to_string(),
+                expected
+            );
+            assert_eq!(
+                Utf32String::from_str(input).to_lowercase().to_string(),
+                expected
+            );
+        }
+    }
 
     #[test]
     fn utf16_trim() {
