@@ -5,6 +5,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Handle Greek final sigma in `Utf16Str::to_lowercase` and `Utf32Str::to_lowercase`.
+
 ## [1.2.1] - 2025-10-08 <a name="1.2.1"></a>
 ### Changed
 - Git repository URL has changed due to GitHub user name change. Old URL is redirected.
