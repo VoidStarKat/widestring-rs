@@ -1037,10 +1037,41 @@ impl U32Str {
 
     /// Constructs a mutable [`U32Str`] from a mutable [`char`][prim@char] slice.
     ///
-    /// No checks are performed on the slice.
+    /// No checks are performed on the slice. For a safe mutable view that preserves character
+    /// validity, use [`crate::Utf32Str::from_char_slice_mut`] instead.
+    ///
+    /// # Safety
+    ///
+    /// The caller must ensure that every value written through the returned string or any
+    /// mutable view derived from it is a valid Unicode scalar value. Values must be at most
+    /// `0x10FFFF` and must not be in `0xD800..=0xDFFF`. This requirement applies for the entire
+    /// borrow, including when code panics; invalid values must never be written to the underlying
+    /// `char` slice.
+    ///
+    /// # Examples
+    ///
+    /// This function cannot be called from safe code:
+    ///
+    /// ```compile_fail,E0133
+    /// use widestring::U32Str;
+    ///
+    /// fn rejected(chars: &mut [char]) {
+    ///     let _ = U32Str::from_char_slice_mut(chars);
+    /// }
+    /// ```
+    ///
+    /// A mutable character slice cannot be converted into a mutable [`U32Str`] with `From`:
+    ///
+    /// ```compile_fail,E0277
+    /// use widestring::U32Str;
+    ///
+    /// fn rejected(chars: &mut [char]) -> &mut U32Str {
+    ///     chars.into()
+    /// }
+    /// ```
     #[inline]
     #[must_use]
-    pub fn from_char_slice_mut(slice: &mut [char]) -> &mut Self {
+    pub unsafe fn from_char_slice_mut(slice: &mut [char]) -> &mut Self {
         let ptr: *mut [char] = slice;
         unsafe { &mut *(ptr as *mut Self) }
     }
@@ -1282,13 +1313,6 @@ impl<'a> From<&'a [char]> for &'a U32Str {
     #[inline]
     fn from(value: &'a [char]) -> Self {
         U32Str::from_char_slice(value)
-    }
-}
-
-impl<'a> From<&'a mut [char]> for &'a mut U32Str {
-    #[inline]
-    fn from(value: &'a mut [char]) -> Self {
-        U32Str::from_char_slice_mut(value)
     }
 }
 
