@@ -206,6 +206,7 @@ macro_rules! utfstring_common_impl {
 
             unsafe fn insert_slice(&mut self, idx: usize, slice: &[$uchar]) {
                 let len = self.inner.len();
+                assert!(idx <= len);
                 let amt = slice.len();
                 self.inner.reserve(amt);
 
