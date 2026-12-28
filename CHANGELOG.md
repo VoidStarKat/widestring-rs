@@ -5,6 +5,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **Breaking security fix** `U32Str::from_char_slice_mut` is now unsafe, and
+  `From<&mut [char]> for &mut U32Str` has been removed. Callers must preserve valid Unicode
+  scalar values through every mutable view, or use the safe `Utf32Str` character view instead.
+  Addresses [#53](https://github.com/VoidStarKat/widestring-rs/issues/53), reported by @MJUCOM.
+  This API break requires maintainer release review.
+
 ## [1.2.1] - 2025-10-08 <a name="1.2.1"></a>
 ### Changed
 - Git repository URL has changed due to GitHub user name change. Old URL is redirected.
